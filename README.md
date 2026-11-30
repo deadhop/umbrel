@@ -26,7 +26,7 @@ deadhop's community app store for [umbrelOS](https://umbrel.com).
 3. Open **deadhop**, then **deadhop payments**, and install it. Umbrel asks for an
    Electrum server first, if you have none: Electrs or Fulcrum.
 4. Open the app. Its setup page asks a few questions and lists what to enter in the app's
-   settings (right-click the icon, **Settings**).
+   settings: right-click the icon, then **Settings → Advanced → Environment variables**.
 
 Every step, with what to check before your first real payment:
 [Run it on Umbrel](https://deadhop.run/docs/deploy-umbrel.html).
