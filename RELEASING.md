@@ -38,7 +38,9 @@ Only `just bump` writes `releases/<app>.json`, the `image:` lines, `version` and
 
 **Automatically:** `follow.yml` runs every day at 06:17 UTC. When the newest server or
 dashboard release differs from `releases/<app>.json`, it runs `just bump` and `just check`,
-then pushes `follow/<version>` and opens a pull request. The StartOS repository's job does the
+then pushes `follow/<version>` and opens a pull request. Where the organization does not let GitHub Actions open pull requests, it opens an
+issue instead, titled *Follow: … is ready on follow/<version>*, whose first line opens the pull
+request in one click; CI has already run on the branch. The StartOS repository's job does the
 same on the same branch name.
 
 **By hand, now** (a security fix, or a release you don't want to wait a day for). Run it in
