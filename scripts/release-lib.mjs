@@ -19,6 +19,8 @@ export const SOURCES = {
 };
 
 export class Problem extends Error {}
+/** No release to follow yet (only pre-releases, or none): nothing to do, not a failure. */
+export class NoRelease extends Problem {}
 
 export function parseImage(ref) {
   const m = IMAGE_REF.exec(ref ?? '');
@@ -68,7 +70,7 @@ export async function findRelease(kind, { tag = null, pre = false } = {}) {
   const fit = releases.filter((r) => r.tag_name.startsWith(prefix) && !r.draft && (pre || tag || !r.prerelease));
   fit.sort((a, b) => compareVersions(b.tag_name.slice(prefix.length), a.tag_name.slice(prefix.length)));
   const r = fit[0];
-  if (!r) throw new Problem(`no ${kind} release in ${repo} (tags ${prefix}*)`);
+  if (!r) throw new NoRelease(`no ${kind} release in ${repo} (tags ${prefix}*)`);
   const m = /^image: (\S+)\s*$/m.exec(r.body ?? '');
   if (!m) throw new Problem(`${repo} ${r.tag_name}: the release names no image`);
   parseImage(m[1]);
