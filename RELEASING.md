@@ -75,6 +75,21 @@ git commit -am "deadhop-payments 0.2.0" && git push -u origin follow/0.2.0 && gh
 Stop instead of merging when a check fails twice, the twin is red, or either pull request
 gained commits nobody reviewed.
 
+## Test a release candidate
+
+Before a final release, a pre-release (`vX.Y.Z-rc.N`, `dashboard-vX.Y.Z-rc.N`) can be packaged on a
+branch without touching main:
+
+```sh
+git switch -c follow/X.Y.Z-rc.N origin/main
+just bump --pre                 # the newest pre-releases
+just check && git commit -am "deadhop-payments X.Y.Z-rc.N" && git push -u origin HEAD
+```
+
+Install it on the test umbrelOS (*Test on an umbrelOS*) over the current version and check that
+the update keeps the service key (`docker exec deadhop-payments_server_1 cat /data/server.pubkey`),
+the settings and the invoices. Then close the branch: pre-releases never go to main.
+
 ## A packaging-only fix
 
 A change to `docker-compose.yml`, the manifest text or the profile, with the same images:
