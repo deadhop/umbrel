@@ -21,7 +21,7 @@ deadhop's community app store for [umbrelOS](https://umbrel.com).
 
 ## Install
 
-1. In umbrelOS, open the **App Store**, then **⋯ → Community App Stores**.
+1. In umbrelOS, open the **App Store** and its **Community App Stores** (in the App Store's menu).
 2. Paste `https://github.com/deadhop/umbrel` and add it.
 3. Open **deadhop**, then **deadhop payments**, and install it. Umbrel asks for an
    Electrum server first, if you have none: Electrs or Fulcrum.
