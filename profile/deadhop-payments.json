@@ -1,0 +1,61 @@
+{
+  "about": "The settings deadhop payments offers on node platforms (Umbrel, StartOS). Identical in deadhop/umbrel and deadhop/deadhop-payments-startos: `just parity` compares them.",
+  "fixed": {
+    "DEADHOP_DASHBOARD_PLATFORM": "the platform's name",
+    "DEADHOP_ELECTRUM": "the platform's Electrum server (electrs or Fulcrum), host:port",
+    "DEADHOP_NETWORK": "the platform's bitcoin network"
+  },
+  "settings": [
+    {
+      "name": "DEADHOP_XPUB",
+      "label": "Account key (xpub or zpub)",
+      "required": true,
+      "services": [
+        "server"
+      ],
+      "note": "Required. Your own wallet's account public key (xpub or zpub): payments go to it, and nothing on this device can spend them."
+    },
+    {
+      "name": "DEADHOP_ADMINS",
+      "label": "Operators",
+      "required": false,
+      "services": [
+        "server"
+      ],
+      "note": "Nostr public keys (npub or hex), comma-separated, allowed to operate the service. The setup page makes one with a passkey. Required unless anyone may create invoices."
+    },
+    {
+      "name": "DEADHOP_PUBLIC_INVOICING",
+      "label": "Let anyone create invoices",
+      "required": false,
+      "services": [
+        "server"
+      ],
+      "options": [
+        "false",
+        "true"
+      ],
+      "note": "true lets anyone create invoices, each with proof of work: for a pay button on your site."
+    },
+    {
+      "name": "DEADHOP_RELAYS",
+      "label": "Relays",
+      "required": false,
+      "default": "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io",
+      "services": [
+        "server",
+        "dashboard"
+      ],
+      "note": "The Nostr relays the service is reached through, comma-separated."
+    },
+    {
+      "name": "DEADHOP_NAME",
+      "label": "Service name",
+      "required": false,
+      "services": [
+        "server"
+      ],
+      "note": "The name customers see."
+    }
+  ]
+}

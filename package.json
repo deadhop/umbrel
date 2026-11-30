@@ -1,0 +1,10 @@
+{
+  "name": "deadhop-umbrel",
+  "private": true,
+  "type": "module",
+  "description": "deadhop's Umbrel community app store: tooling only",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "yaml": "2.8.1"
+  }
+}
