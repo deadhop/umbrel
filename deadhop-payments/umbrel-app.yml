@@ -22,7 +22,7 @@ environment:
     note: "The name customers see."
 category: bitcoin
 name: deadhop payments
-version: "0.1.0"
+version: "0.1.0-rc.2"
 tagline: On-chain bitcoin payments from a service with no open port
 icon: https://deadhop.run/favicon.svg
 description: >-
@@ -43,7 +43,7 @@ description: >-
   then Settings, Advanced, Environment variables). Then sign in to the dashboard to create
   invoices and follow payments.
 releaseNotes: >-
-  deadhop server 0.1.0 (https://github.com/deadhop/server/releases/tag/v0.1.0) with dashboard 0.2.0 (https://github.com/deadhop/js/releases/tag/dashboard-v0.2.0).
+  deadhop server 0.1.0-rc.2 (https://github.com/deadhop/server/releases/tag/v0.1.0-rc.2) with dashboard 0.2.0-rc.2 (https://github.com/deadhop/js/releases/tag/dashboard-v0.2.0-rc.2).
 developer: deadhop
 website: https://deadhop.run
 dependencies:
