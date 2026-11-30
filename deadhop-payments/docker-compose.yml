@@ -21,7 +21,7 @@ services:
       APP_PORT: 8080
 
   server:
-    image: ghcr.io/deadhop/server:0.1.0-rc.1@sha256:c0ebadb3a1d3874859e548c2de800747da1b2a5b48c8b12a8c705d8f66862d28
+    image: ghcr.io/deadhop/server:0.1.0-rc.2@sha256:eb7c140e9c9c331e6903b2d49b63e5db22df724650fc1ae8a1807dfbed1094f6
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -48,7 +48,7 @@ services:
     pids_limit: 128
 
   dashboard:
-    image: ghcr.io/deadhop/dashboard:0.2.0-rc.1@sha256:0215b01132d7c66e5d2b777b7704bd04d9ae6ecb1e32b7c274fd6338833ff7e6
+    image: ghcr.io/deadhop/dashboard:0.2.0-rc.2@sha256:28128bf9dea0831328fa2f74b7a0329833e8dbef2bf3908443e8dcb43d1a24d4
     user: "1000:1000"
     restart: on-failure
     depends_on:
