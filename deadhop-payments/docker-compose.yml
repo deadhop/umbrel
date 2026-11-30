@@ -1,0 +1,67 @@
+# deadhop payments on umbrelOS: the payment service and its dashboard.
+#
+# The service makes only outbound connections (Nostr relays, and the Electrum
+# server Umbrel gives it: electrs or Fulcrum) and publishes no port. Payments
+# go to your own wallet's account key (DEADHOP_XPUB): this package runs no
+# wallet that could spend them.
+#
+# The settings users change live in umbrel-app.yml (environment:); umbrelOS
+# adds the values they enter on top of this file. Leave those out here, except
+# for a default: a service with no operator yet waits in setup mode, and the
+# dashboard walks through the settings.
+#
+# Image references are written by `just bump` from
+# releases/deadhop-payments.json. Rules for this file: CONVENTIONS.md.
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: deadhop-payments_dashboard_1
+      APP_PORT: 8080
+
+  server:
+    image: ghcr.io/deadhop/server:0.1.0-rc.1@sha256:c0ebadb3a1d3874859e548c2de800747da1b2a5b48c8b12a8c705d8f66862d28
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      DEADHOP_ELECTRUM: "${APP_ELECTRS_NODE_IP}:${APP_ELECTRS_NODE_PORT}"
+      DEADHOP_NETWORK: "${APP_BITCOIN_NETWORK}"
+      DEADHOP_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+      DEADHOP_DATA_DIR: /data
+      DEADHOP_PUBLIC_DIR: /public
+    volumes:
+      - ${APP_DATA_DIR}/data/server:/data
+      - ${APP_DATA_DIR}/data/public:/public
+    # Healthy once it is serving: it writes server.pubkey then.
+    healthcheck:
+      test: ["CMD", "test", "-s", "/data/server.pubkey"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+
+  dashboard:
+    image: ghcr.io/deadhop/dashboard:0.2.0-rc.1@sha256:0215b01132d7c66e5d2b777b7704bd04d9ae6ecb1e32b7c274fd6338833ff7e6
+    user: "1000:1000"
+    restart: on-failure
+    depends_on:
+      - server
+    environment:
+      DEADHOP_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+      DEADHOP_DASHBOARD_PLATFORM: umbrel
+    volumes:
+      - ${APP_DATA_DIR}/data/public:/public:ro
+    tmpfs:
+      - /tmp:size=4m,uid=1000,gid=1000,mode=0755
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 64

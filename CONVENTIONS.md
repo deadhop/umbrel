@@ -1,0 +1,68 @@
+# Conventions for a deadhop app on Umbrel
+
+Every app in this store follows these rules. `just check` enforces each one marked ✓, so a new
+app or a change that breaks one fails CI.
+
+## Naming
+
+- ✓ The app id is `deadhop-<product>` (`deadhop-payments`, later `deadhop-lnaddr`,
+  `deadhop-relay`) and equals its directory. umbrelOS hides apps of a community store whose id
+  does not start with the store id, and an id can never change after a release.
+- The StartOS package has the same id, in a repository named `deadhop/<id>-startos`.
+- `name` is `deadhop <product>`. `developer: deadhop`, `website: https://deadhop.run`,
+  `support` is this repository's issues, `repo` is the component's repository.
+- `port` is unique across Umbrel's App Store (search umbrel-apps before choosing; 40000–49999
+  are reserved).
+
+## Manifest (`umbrel-app.yml`)
+
+- `manifestVersion: 2.0`: the apps use the settings panel (`environment:`) and HTTPS.
+- `storage: {dataRoot: data}`, so users can move the data to an external drive.
+- ✓ `environment:` lists exactly the settings in `profile/<app>.json`, in order, with the same
+  services, options, default and note. Change the profile first; the StartOS package reads
+  the same file.
+- `requiresHttps: true` when the dashboard signs in with passkeys (a secure context).
+- `icon` and `gallery` point at deadhop.run (`/favicon.svg`, `/shots/…`), never at a copy
+  kept here.
+- ✓ `version` and `releaseNotes` are written by `just bump`; never edit them.
+- `description` starts with what to have ready before installing.
+
+## Compose (`docker-compose.yml`)
+
+- ✓ `image:` lines are written by `just bump` from `releases/<app>.json`: public
+  `ghcr.io/deadhop/*` images, multi-arch (amd64 and arm64), pinned as `name:tag@sha256:…`.
+- ✓ Every service but `app_proxy` has `user: "1000:1000"`, `restart: on-failure`,
+  `read_only: true`, `cap_drop: [ALL]`, `security_opt: ["no-new-privileges:true"]`,
+  `mem_limit` and `pids_limit`. Writable scratch space is a `tmpfs`.
+  Umbrel's linter warns that `security_opt` needs a reason; this is it: the same hardening
+  as deadhop's own `compose.yaml`.
+- ✓ No `ports`, `build`, `network_mode`, `privileged`, `cap_add`, `devices` or `pid`.
+  deadhop services make outbound connections only; the dashboard is reached through
+  `app_proxy`.
+- ✓ Volumes are bind mounts under `${APP_DATA_DIR}/data/` only, each with a `.gitkeep` so it
+  exists with the right owner.
+- ✓ A user setting (one in the profile) appears in compose only to give its default. umbrelOS
+  adds the value the user enters on top of this file. Leaving the others out is what lets a
+  fresh install wait in setup mode instead of starting half configured.
+- ✓ The package sets `DEADHOP_ELECTRUM` (from `APP_ELECTRS_NODE_IP`/`_PORT`: electrs, or
+  Fulcrum which implements it), `DEADHOP_NETWORK` (from `APP_BITCOIN_NETWORK`) and
+  `DEADHOP_DASHBOARD_PLATFORM: umbrel`.
+- ✓ Every `DEADHOP_*` name is a setting of the server or dashboard release the app ships.
+
+## What an app never does
+
+- Hold a key that can spend. Payments go to the user's own account key.
+- Derive a secret from `APP_SEED` for anything wallet-related (Umbrel forbids it, and deadhop
+  does not need one).
+- Ask the user to use SSH or a terminal for normal use: setup happens in the dashboard and
+  Umbrel's settings panel.
+
+## Adding an app
+
+1. Copy `deadhop-payments/` to `deadhop-<product>/` and adapt it under these rules.
+2. Add `releases/deadhop-<product>.json` (version `0.0.0`, then `just bump`) and
+   `profile/deadhop-<product>.json`.
+3. Create `deadhop/deadhop-<product>-startos` from the payments one, with the same profile:
+   both must exist before `just parity` passes.
+4. Add the image sources to `SOURCES` in `scripts/release-lib.mjs` if the product ships other
+   images, and copy the file to every StartOS repository.

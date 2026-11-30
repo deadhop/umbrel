@@ -1,0 +1,197 @@
+// Shared by deadhop/umbrel and the deadhop/*-startos repositories, byte for
+// byte: `just parity` fails when the copies differ. Change it in both.
+//
+// What a packaged release is: the server version it ships, a packaging
+// revision (0 for each new server version, +1 for a new dashboard image or a
+// packaging-only fix) and the two images, each pinned as name:tag@sha256.
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const IMAGE_REF = /^(ghcr\.io\/deadhop\/[a-z0-9-]+):([0-9A-Za-z.+-]+)@(sha256:[0-9a-f]{64})$/;
+export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
+
+/** Where each image comes from: the repository whose releases carry it, and their tag prefix. */
+export const SOURCES = {
+  server: { repo: 'deadhop/server', prefix: 'v' },
+  dashboard: { repo: 'deadhop/js', prefix: 'dashboard-v' },
+};
+
+export class Problem extends Error {}
+
+export function parseImage(ref) {
+  const m = IMAGE_REF.exec(ref ?? '');
+  if (!m) throw new Problem(`image '${ref}' is not ghcr.io/deadhop/<name>:<tag>@sha256:<64 hex>`);
+  return { name: m[1], tag: m[2], digest: m[3] };
+}
+
+/** A release file (releases/<app>.json or release.json): checked and returned. */
+export function readRelease(file) {
+  const r = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!VERSION.test(r.version ?? '')) throw new Problem(`${file}: version '${r.version}' is not X.Y.Z`);
+  if (!Number.isInteger(r.revision) || r.revision < 0) throw new Problem(`${file}: revision must be a whole number`);
+  for (const k of Object.keys(SOURCES)) parseImage(r.images?.[k]);
+  if (typeof r.notes !== 'string' || r.notes.trim() === '') throw new Problem(`${file}: notes are empty`);
+  return r;
+}
+
+export function writeRelease(file, r) {
+  fs.writeFileSync(file, JSON.stringify(r, null, 2) + '\n');
+}
+
+/** The version each platform shows: Umbrel X.Y.Z or X.Y.Z-patch.N, StartOS X.Y.Z:N. */
+export function platformVersion(r, platform) {
+  if (platform === 'startos') return `${r.version}:${r.revision}`;
+  return r.revision === 0 ? r.version : `${r.version}-patch.${r.revision}`;
+}
+
+/** The branch a follow job uses, the same in every packaging repository. */
+export const followBranch = (r) => `follow/${platformVersion(r, 'umbrel')}`;
+
+async function github(pathname) {
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'deadhop-packaging' };
+  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(`https://api.github.com${pathname}`, { headers });
+  if (!res.ok) throw new Problem(`GitHub ${pathname}: ${res.status}`);
+  return res.json();
+}
+
+/**
+ * The newest release of an image's repository with that image's tag prefix,
+ * and the pinned image its body names (`image: …`). Pre-releases only when
+ * asked for, or when `tag` names one exactly.
+ */
+export async function findRelease(kind, { tag = null, pre = false } = {}) {
+  const { repo, prefix } = SOURCES[kind];
+  const releases = tag ? [await github(`/repos/${repo}/releases/tags/${tag}`)] : await github(`/repos/${repo}/releases?per_page=50`);
+  const fit = releases.filter((r) => r.tag_name.startsWith(prefix) && !r.draft && (pre || tag || !r.prerelease));
+  fit.sort((a, b) => compareVersions(b.tag_name.slice(prefix.length), a.tag_name.slice(prefix.length)));
+  const r = fit[0];
+  if (!r) throw new Problem(`no ${kind} release in ${repo} (tags ${prefix}*)`);
+  const m = /^image: (\S+)\s*$/m.exec(r.body ?? '');
+  if (!m) throw new Problem(`${repo} ${r.tag_name}: the release names no image`);
+  parseImage(m[1]);
+  return { tag: r.tag_name, version: r.tag_name.slice(prefix.length), image: m[1], url: r.html_url, prerelease: r.prerelease };
+}
+
+/** Semver order, pre-releases before their release. */
+export function compareVersions(a, b) {
+  const split = (v) => {
+    const [core, pre] = v.split('-', 2);
+    return { core: core.split('.').map(Number), pre: pre ?? null };
+  };
+  const x = split(a);
+  const y = split(b);
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
+  if (x.pre === y.pre) return 0;
+  if (x.pre === null) return 1;
+  if (y.pre === null) return -1;
+  return x.pre.localeCompare(y.pre, 'en', { numeric: true });
+}
+
+/**
+ * The release that ships these images, or null when it is the current one.
+ * A new server version starts at revision 0; anything else moves the revision.
+ */
+export function nextRelease(current, server, dashboard, notes) {
+  const images = { server: server.image, dashboard: dashboard.image };
+  if (images.server === current.images.server && images.dashboard === current.images.dashboard) return null;
+  const version = server.version;
+  const revision = current.version === version ? current.revision + 1 : 0;
+  return { version, revision, images, notes };
+}
+
+/** Release notes made from the two releases. */
+export function releaseNotes(server, dashboard) {
+  return `deadhop server ${server.version} (${server.url}) with dashboard ${dashboard.version} (${dashboard.url}).`;
+}
+
+/** A pull token for a public ghcr.io repository. */
+async function ghcrToken(name) {
+  const repo = name.replace(/^ghcr\.io\//, '');
+  const res = await fetch(`https://ghcr.io/token?scope=repository:${repo}:pull`);
+  if (!res.ok) throw new Problem(`ghcr.io token for ${repo}: ${res.status} (is the package public?)`);
+  return (await res.json()).token;
+}
+
+/**
+ * Check a pinned image on the registry: the tag points at the digest, the
+ * digest is the index's own, and it holds linux/amd64 and linux/arm64.
+ */
+export async function checkImage(ref) {
+  const { name, tag, digest } = parseImage(ref);
+  const token = await ghcrToken(name);
+  const repo = name.replace(/^ghcr\.io\//, '');
+  const accept = [
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+  ].join(', ');
+  const get = (reference) => fetch(`https://ghcr.io/v2/${repo}/manifests/${reference}`, { headers: { authorization: `Bearer ${token}`, accept } });
+  const byDigest = await get(digest);
+  if (!byDigest.ok) throw new Problem(`${ref}: ${byDigest.status} for the digest`);
+  const body = Buffer.from(await byDigest.arrayBuffer());
+  const actual = `sha256:${createHash('sha256').update(body).digest('hex')}`;
+  if (actual !== digest) throw new Problem(`${ref}: the registry sent ${actual}`);
+  const index = JSON.parse(body.toString('utf8'));
+  const platforms = (index.manifests ?? []).map((m) => `${m.platform?.os}/${m.platform?.architecture}`).sort();
+  if (platforms.join(',') !== 'linux/amd64,linux/arm64') throw new Problem(`${ref}: platforms ${platforms.join(',') || 'none'}, want linux/amd64,linux/arm64`);
+  const byTag = await get(tag);
+  if (!byTag.ok) throw new Problem(`${ref}: ${byTag.status} for the tag`);
+  const tagged = byTag.headers.get('docker-content-digest');
+  if (tagged !== digest) throw new Problem(`${ref}: the tag ${tag} now points at ${tagged}`);
+}
+
+/**
+ * The DEADHOP_* names the shipped code knows: every DEADHOP_* word in the
+ * server's and the dashboard's sources at the released tags. Cloned (shallow)
+ * into `cache`.
+ */
+export function knownSettings(release, cache) {
+  const names = new Set();
+  const trees = [
+    { kind: 'server', dirs: ['src', 'crates', 'entrypoint.sh'] },
+    { kind: 'dashboard', dirs: ['dashboard/deploy', 'dashboard/src/lib'] },
+  ];
+  for (const { kind, dirs } of trees) {
+    const { tag } = parseImage(release.images[kind]);
+    const ref = `${SOURCES[kind].prefix}${tag}`;
+    const dir = path.join(cache, `${kind}-${ref}`);
+    if (!fs.existsSync(dir)) {
+      execFileSync('git', ['-c', 'advice.detachedHead=false', 'clone', '--quiet', '--depth', '1', '--branch', ref, `https://github.com/${SOURCES[kind].repo}.git`, dir], { stdio: 'inherit' });
+    }
+    for (const d of dirs) collect(path.join(dir, d), names);
+  }
+  return names;
+}
+
+function collect(p, names) {
+  if (!fs.existsSync(p)) return;
+  if (fs.statSync(p).isDirectory()) {
+    for (const e of fs.readdirSync(p)) collect(path.join(p, e), names);
+    return;
+  }
+  for (const m of fs.readFileSync(p, 'utf8').matchAll(/DEADHOP_[A-Z0-9_]+/g)) names.add(m[0]);
+}
+
+/** The other repository's file on a branch (its follow branch if it has one, else main); null when missing. */
+export async function otherFile(repo, file, branch) {
+  for (const ref of branch && branch !== 'main' ? [branch, 'main'] : ['main']) {
+    const res = await fetch(`https://raw.githubusercontent.com/${repo}/${ref}/${file}`, { cache: 'no-store' });
+    if (res.ok) return { ref, text: await res.text() };
+  }
+  return null;
+}
+
+/** What differs between two packaged releases and profiles, as lines; empty when they agree. */
+export function differences(mine, theirs) {
+  const out = [];
+  if (mine.release.version !== theirs.release.version) out.push(`version: ${mine.release.version} here, ${theirs.release.version} there`);
+  if (mine.release.revision !== theirs.release.revision) out.push(`revision: ${mine.release.revision} here, ${theirs.release.revision} there`);
+  for (const k of Object.keys(SOURCES)) {
+    if (mine.release.images[k] !== theirs.release.images[k]) out.push(`${k} image: ${mine.release.images[k]} here, ${theirs.release.images[k]} there`);
+  }
+  if (JSON.stringify(mine.profile) !== JSON.stringify(theirs.profile)) out.push('profile: the settings offered differ');
+  if (mine.lib !== theirs.lib) out.push('scripts/release-lib.mjs differs');
+  return out;
+}

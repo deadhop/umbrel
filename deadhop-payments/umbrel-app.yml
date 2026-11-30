@@ -1,0 +1,62 @@
+manifestVersion: 2.0
+id: deadhop-payments
+storage:
+  dataRoot: data
+environment:
+  - name: DEADHOP_XPUB
+    services: [server]
+    note: "Required. Your own wallet's account public key (xpub or zpub): payments go to it, and nothing on this device can spend them."
+  - name: DEADHOP_ADMINS
+    services: [server]
+    note: "Nostr public keys (npub or hex), comma-separated, allowed to operate the service. The setup page makes one with a passkey. Required unless anyone may create invoices."
+  - name: DEADHOP_PUBLIC_INVOICING
+    services: [server]
+    options: ["false", "true"]
+    note: "true lets anyone create invoices, each with proof of work: for a pay button on your site."
+  - name: DEADHOP_RELAYS
+    services: [server, dashboard]
+    default: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+    note: "The Nostr relays the service is reached through, comma-separated."
+  - name: DEADHOP_NAME
+    services: [server]
+    note: "The name customers see."
+category: bitcoin
+name: deadhop payments
+version: "0.1.0-rc.1"
+tagline: On-chain bitcoin payments from a service with no open port
+icon: https://deadhop.run/favicon.svg
+description: >-
+  Before you start: deadhop sends payments to your own wallet. Have its account public key
+  (xpub or zpub, from Sparrow or your hardware wallet's app) ready. Nothing on this device can
+  spend what you receive.
+
+
+  deadhop issues invoices, watches the chain through your Electrum server (electrs or
+  Fulcrum) and reports payments, much as BTCPay Server does for simple invoicing. It never
+  listens on a port: customers and you reach it only through Nostr relays, encrypted end to
+  end, using ContextVM (MCP over Nostr). There is no login form to attack and no IP address to
+  find.
+
+
+  Open the app after installing: the setup page asks a few questions, makes your operator key
+  with a passkey, and lists the values to enter in the app's settings (right-click the icon,
+  Settings). Then sign in to the dashboard to create invoices and follow payments.
+releaseNotes: >-
+  deadhop server 0.1.0-rc.1 (https://github.com/deadhop/server/releases/tag/v0.1.0-rc.1) with dashboard 0.2.0-rc.1 (https://github.com/deadhop/js/releases/tag/dashboard-v0.2.0-rc.1).
+developer: deadhop
+website: https://deadhop.run
+dependencies:
+  - electrs
+repo: https://github.com/deadhop/server
+support: https://github.com/deadhop/umbrel/issues
+port: 3089
+requiresHttps: true
+gallery:
+  - https://deadhop.run/shots/payments-overview.webp
+  - https://deadhop.run/shots/payments-invoices.webp
+  - https://deadhop.run/shots/payments-checkout.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: deadhop
+submission: https://github.com/deadhop/umbrel
