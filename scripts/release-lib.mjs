@@ -177,12 +177,23 @@ function collect(p, names) {
 }
 
 /** The other repository's file on a branch (its follow branch if it has one, else main); null when missing. */
-export async function otherFile(repo, file, branch) {
-  for (const ref of branch && branch !== 'main' ? [branch, 'main'] : ['main']) {
+export async function otherFile(repo, file, branch, { wait = 0 } = {}) {
+  const get = async (ref) => {
     const res = await fetch(`https://raw.githubusercontent.com/${repo}/${ref}/${file}`, { cache: 'no-store' });
-    if (res.ok) return { ref, text: await res.text() };
+    return res.ok ? { ref, text: await res.text() } : null;
+  };
+  if (branch && branch !== 'main') {
+    // A follow branch's twin is pushed by the other repository's job a little
+    // later: wait for it rather than compare with main.
+    const end = Date.now() + (branch.startsWith('follow/') ? wait : 0);
+    for (;;) {
+      const found = await get(branch);
+      if (found) return found;
+      if (Date.now() >= end) break;
+      await new Promise((r) => setTimeout(r, 20_000));
+    }
   }
-  return null;
+  return get('main');
 }
 
 /** What differs between two packaged releases and profiles, as lines; empty when they agree. */

@@ -69,9 +69,9 @@ Two things to expect on a pull request the job opened:
 - GitHub holds its `pull_request` checks until a maintainer approves them (**Approve workflows to
   run** on the pull request): the bot opened it. The `workflow_dispatch` run the job started is
   already there.
-- The first dispatched `parity` may fail with *revision* or *image* differences when it ran before
-  the twin branch existed. Rerun it (or wait for the approved `pull_request` run): it then compares
-  with the twin.
+- On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
+  since the two jobs push a little apart. If the twin never comes, it fails: run the other
+  repository's follow job.
 
 1. Open the pull request here and its twin in the StartOS repository (same branch name).
 2. Both are green: `check` (registry, released settings, Umbrel's linter) and `parity`

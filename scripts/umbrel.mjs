@@ -250,7 +250,7 @@ async function parity(o) {
   const out = [];
   for (const app of apps()) {
     const repo = `deadhop/${app}-startos`;
-    const files = await Promise.all(['release.json', 'profile.json', 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch)));
+    const files = await Promise.all(['release.json', 'profile.json', 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: 10 * 60_000 })));
     if (files.some((f) => f === null)) {
       out.push(`${app}: ${repo} has no release.json, profile.json or scripts/release-lib.mjs on ${branch} or main`);
       continue;
