@@ -48,7 +48,7 @@ services:
     pids_limit: 128
 
   dashboard:
-    image: ghcr.io/deadhop/dashboard:0.4.2@sha256:48beb137cd85ba8ff2f4965728014f0c049ee574e33334c987abd2c24729f204
+    image: ghcr.io/deadhop/dashboard:0.5.0@sha256:db47dd6c0e53867450c024752bbb9331daefab6525bc3697e46be2382e3e52ba
     user: "1000:1000"
     restart: on-failure
     depends_on:
