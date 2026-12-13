@@ -28,10 +28,13 @@ services:
     environment:
       DEADHOP_ELECTRUM: "${APP_ELECTRS_NODE_IP}:${APP_ELECTRS_NODE_PORT}"
       # What only this package knows: umbrelOS runs the service, the Electrum
-      # server is umbrelOS's own electrs on this device, and umbrelOS's Tor is
-      # here. Relays use that Tor when DEADHOP_USE_TOR is true in the app's settings.
+      # server is umbrelOS's own on this device, and umbrelOS's Tor is here.
+      # Relays use that Tor when DEADHOP_USE_TOR is true in the app's settings.
       DEADHOP_PLATFORM: umbrel
-      DEADHOP_ELECTRUM_ON_DEVICE: electrs
+      # Fulcrum can stand in for electrs. umbrelOS sources only the chosen
+      # app's exports.sh: APP_FULCRUM_NODE_IP comes from Fulcrum's alone,
+      # APP_ELECTRS_RPC_HIDDEN_SERVICE from electrs's alone.
+      DEADHOP_ELECTRUM_ON_DEVICE: "${APP_FULCRUM_NODE_IP:+fulcrum}${APP_ELECTRS_RPC_HIDDEN_SERVICE:+electrs}"
       DEADHOP_TOR_PROXY: "socks5://${TOR_PROXY_IP}:${TOR_PROXY_PORT}"
       DEADHOP_NETWORK: "${APP_BITCOIN_NETWORK}"
       DEADHOP_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
