@@ -43,10 +43,19 @@
       "required": false,
       "default": "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io",
       "services": [
-        "server",
-        "dashboard"
+        "server"
       ],
       "note": "The Nostr relays the service is reached through, comma-separated."
+    },
+    {
+      "name": "DEADHOP_DASHBOARD_RELAYS",
+      "label": "Dashboard relays (visible to visitors)",
+      "required": false,
+      "default": "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io",
+      "services": [
+        "dashboard"
+      ],
+      "note": "Comma-separated relays visible to every dashboard visitor. Include a shared invoice relay. Keep private addresses out."
     },
     {
       "name": "DEADHOP_NAME",
