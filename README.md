@@ -15,6 +15,11 @@ deadhop's community app store for [umbrelOS](https://umbrel.com).
 
 </div>
 
+> [!WARNING]
+> **Beta.** deadhop is beta software, and there could be bugs. It has only been tested with
+> small amounts: start small, with sums you can afford to lose. Known problems are in the
+> [open issues](https://github.com/deadhop/umbrel/issues); please report anything else you find.
+
 | App | What | Needs |
 | --- | --- | --- |
 | [deadhop payments](deadhop-payments/) | On-chain bitcoin payments from a service with no open port: invoices, payments seen and confirmed, a dashboard. Payments go to your own wallet. | umbrelOS 2.0 or later, Bitcoin Node, and Electrs or Fulcrum |
