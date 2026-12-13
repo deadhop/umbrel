@@ -14,9 +14,13 @@ environment:
     options: ["false", "true"]
     note: "true lets anyone create invoices, each with proof of work: for a pay button on your site."
   - name: DEADHOP_RELAYS
-    services: [server, dashboard]
+    services: [server]
     default: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
     note: "The Nostr relays the service is reached through, comma-separated."
+  - name: DEADHOP_DASHBOARD_RELAYS
+    services: [dashboard]
+    default: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+    note: "Comma-separated relays visible to every dashboard visitor. Include a shared invoice relay. Keep private addresses out."
   - name: DEADHOP_NAME
     services: [server]
     note: "The name customers see."

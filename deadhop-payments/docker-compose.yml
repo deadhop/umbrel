@@ -54,7 +54,7 @@ services:
     depends_on:
       - server
     environment:
-      DEADHOP_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+      DEADHOP_DASHBOARD_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
       DEADHOP_DASHBOARD_PLATFORM: umbrel
     volumes:
       - ${APP_DATA_DIR}/data/public:/public:ro
