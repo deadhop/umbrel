@@ -2,7 +2,7 @@
 
 For maintainers, human or agent. The StartOS package
 ([deadhop/deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos))
-has a RELEASING.md with the same headings: the two move together.
+has a RELEASING.md with the same headings, and the two move together.
 
 ## How a release reaches Umbrel
 
@@ -15,15 +15,16 @@ flowchart LR
     M --> U["Umbrel offers the update<br/>(it checks the store every 5 min)"]
 ```
 
-- **A component release never waits for the packages.** The packages follow it.
-- **Target:** a follow pull request within a day of the release, merged within 7 days. A
-  security fix is followed and merged the same day: start the follow by hand (below).
-- **Both platforms move together:** the same version, revision and images, merged the same
-  day. `just parity` fails while they differ.
+A component release never waits for the packages. The packages follow it, and both platforms
+move together, with the same version, revision and images, merged the same day. `just parity`
+fails while they differ.
+
+The target is a follow pull request within a day of the release, merged within 7 days. A
+security fix is followed and merged the same day, so start that follow by hand (below).
 
 ## Versions
 
-A package's version is the server version it ships, plus a packaging revision:
+A package's version is the server version it ships, plus a packaging revision.
 
 | What changed | `releases/<app>.json` | Umbrel shows | StartOS shows |
 | --- | --- | --- | --- |
@@ -36,15 +37,16 @@ Only `just bump` writes `releases/<app>.json`, the `image:` lines, `version` and
 
 ## Follow a release
 
-**Automatically:** `follow.yml` runs every day at 06:17 UTC. When the newest server or
+`follow.yml` runs automatically every day at 06:17 UTC. When the newest server or
 dashboard release differs from `releases/<app>.json`, it runs `just bump` and `just check`,
-then pushes `follow/<version>` and opens a pull request. Where the organization does not let GitHub Actions open pull requests, it opens an
-issue instead, titled *Follow: … is ready on follow/<version>*, whose first line opens the pull
-request in one click; CI has already run on the branch. The StartOS repository's job does the
+then pushes `follow/<version>` and opens a pull request. Where the organization does not let GitHub
+Actions open pull requests, it opens an issue instead, titled *Follow: … is ready on
+follow/<version>*. The issue's first line opens the pull request in one click, and CI has already
+run on the branch. The StartOS repository's job does the
 same on the same branch name.
 
-**By hand, now** (a security fix, or a release you don't want to wait a day for). Run it in
-**both** repositories:
+To follow a release by hand, now (a security fix, or a release you don't want to wait a day
+for), run the workflow in **both** repositories.
 
 ```sh
 gh workflow run follow.yml -R deadhop/umbrel
@@ -53,7 +55,7 @@ gh workflow run follow.yml -R deadhop/deadhop-payments-startos
 gh workflow run follow.yml -R deadhop/umbrel -f server=v0.2.0 -f dashboard=dashboard-v0.3.0
 ```
 
-**Locally**, when the workflow cannot (it does the same thing):
+When the workflow cannot run, do the same thing locally.
 
 ```sh
 git switch -c follow/0.2.0 origin/main
@@ -64,20 +66,19 @@ git commit -am "deadhop-payments 0.2.0" && git push -u origin follow/0.2.0 && gh
 
 ## Merge a follow pull request
 
-Two things to expect on a pull request the job opened:
+Because the bot opened the job's pull request, GitHub holds its `pull_request` checks until a
+maintainer approves them (**Approve workflows to run** on the pull request). The
+`workflow_dispatch` run the job started is already there.
 
-- GitHub holds its `pull_request` checks until a maintainer approves them (**Approve workflows to
-  run** on the pull request): the bot opened it. The `workflow_dispatch` run the job started is
-  already there.
-- On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
-  since the two jobs push a little apart. If the twin never comes, it fails: run the other
-  repository's follow job.
+On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
+since the two jobs push a little apart. If the twin never comes, it fails. Then run the other
+repository's follow job.
 
 1. Open the pull request here and its twin in the StartOS repository (same branch name).
-2. Both are green: `check` (registry, released settings, Umbrel's linter) and `parity`
-   (the twin's branch matches).
-3. Install it on a test umbrelOS (below): the app starts, the setup page shows, and with
-   settings entered the dashboard signs in. For a server release with new behaviour, create
+2. Check that both are green: `check` (registry, released settings, Umbrel's linter) and
+   `parity` (the twin's branch matches).
+3. Install it on a test umbrelOS (below). The app should start, the setup page shows, and with
+   settings entered the dashboard should sign in. For a server release with new behaviour, create
    and pay an invoice on a test chain. Say in the pull request what you checked, or why you
    skipped it.
 4. Merge both, this one first (Umbrel updates as soon as it is merged), then the StartOS one,
@@ -89,7 +90,7 @@ gained commits nobody reviewed.
 ## Test a release candidate
 
 Before a final release, a pre-release (`vX.Y.Z-rc.N`, `dashboard-vX.Y.Z-rc.N`) can be packaged on a
-branch without touching main:
+branch without touching main.
 
 ```sh
 git switch -c follow/X.Y.Z-rc.N origin/main
@@ -99,11 +100,12 @@ just check && git commit -am "deadhop-payments X.Y.Z-rc.N" && git push -u origin
 
 Install it on the test umbrelOS (*Test on an umbrelOS*) over the current version and check that
 the update keeps the service key (`docker exec deadhop-payments_server_1 cat /data/server.pubkey`),
-the settings and the invoices. Then close the branch: pre-releases never go to main.
+the settings and the invoices. Then close the branch, since pre-releases never go to main.
 
 ## A packaging-only fix
 
-A change to `docker-compose.yml`, the manifest text or the profile, with the same images:
+This covers a change to `docker-compose.yml`, the manifest text or the profile, with the same
+images.
 
 1. Make the change on a branch `follow/<version>-patch.<N>`. A profile change goes into the
    StartOS repository too, on the same branch name.
@@ -114,7 +116,7 @@ A change to `docker-compose.yml`, the manifest text or the profile, with the sam
 ## Test on an umbrelOS
 
 The fastest way is a test umbrelOS (an x86 VM from `umbrelos-amd64.img`, or a spare device)
-with Bitcoin Node on **regtest** or **signet** and Electrs:
+with Bitcoin Node on **regtest** or **signet** and Electrs.
 
 ```sh
 # On your machine: copy the app from your branch into the test device's
@@ -128,15 +130,17 @@ umbreld client apps.logs.query --appId deadhop-payments
 
 ## When parity fails
 
-`just parity` compares this repository with the StartOS one: version, revision, images,
-`profile/<app>.json` and `scripts/release-lib.mjs`.
+`just parity` compares the version, revision, images, `profile/<app>.json` and
+`scripts/release-lib.mjs` of this repository with the StartOS one.
 
-- **On a pull request:** the twin pull request is missing or behind. Run the follow job there,
-  or make the same change there.
-- **On main** (`ci` warns, the daily `follow` job fails): one repository was merged without the
-  other. Merge the twin, or bump the lagging one to the same release.
-- **`release-lib.mjs` differs:** it is shared byte for byte. Copy the newer one across in
-  both pull requests.
+On a pull request, a failure means the twin pull request is missing or behind. Run the follow
+job there, or make the same change there.
+
+On main, `ci` warns and the daily `follow` job fails when one repository was merged without the
+other. Merge the twin, or bump the lagging one to the same release.
+
+`release-lib.mjs` is shared byte for byte. If it differs, copy the newer one across in both pull
+requests.
 
 ## The official Umbrel App Store (later)
 
@@ -144,12 +148,12 @@ Once the beta has run on this store, an app can be submitted to Umbrel's own App
 pull request to [getumbrel/umbrel-apps](https://github.com/getumbrel/umbrel-apps). Copy the
 app directory, drop `icon`, set `gallery: []` and `releaseNotes: ""`, keep the id, and follow
 their pull request template. After acceptance, each release is a pull request there too,
-opened from the merged follow pull request here.
+opened from the follow pull request merged here.
 
 ## Rules for agents
 
-- Follow these steps; never edit a release file, digest, `version` or `releaseNotes` by hand.
-- Never merge a follow pull request whose twin is red or missing, and never merge past a failing
-  check: rerun once, then stop and report.
-- Merging and tagging are maintainer actions: do them only when a maintainer asked for that
-  release.
+Follow these steps. Never edit a release file, digest, `version` or `releaseNotes` by hand.
+Never merge a pull request whose twin is red or missing, and never merge past a failing check.
+Rerun once, then stop and report.
+Merging and tagging are maintainer actions. Do them only when a maintainer asked for that
+release.
