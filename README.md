@@ -28,13 +28,13 @@ deadhop's community app store for [umbrelOS](https://umbrel.com).
 
 1. In umbrelOS, open the **App Store**, then **⋯ → Community App Stores**.
 2. Paste `https://github.com/deadhop/umbrel` and add it.
-3. Open **deadhop**, then **deadhop payments**, and install it. Umbrel asks for an
-   Electrum server first, if you have none: Electrs or Fulcrum.
+3. Open **deadhop**, then **deadhop payments**, and install it. If you have no
+   Electrum server, Umbrel asks you to install Electrs or Fulcrum first.
 4. Open the app. Its setup page asks a few questions and lists what to enter in the app's
-   settings: right-click the icon, then **Settings → Advanced → Environment variables**.
+   settings. Right-click the icon, then **Settings → Advanced → Environment variables**.
 
-Every step, with what to check before your first real payment:
-[Run it on Umbrel](https://deadhop.run/docs/deploy-umbrel.html).
+[Run it on Umbrel](https://deadhop.run/docs/deploy-umbrel.html) has every step, with what to
+check before your first real payment.
 
 ## Updates
 
@@ -44,10 +44,9 @@ release (the same day for a security fix). umbrelOS then offers the update on th
 
 ## Problems
 
-- With the package itself (installing, settings, updates on Umbrel):
-  [open an issue here](https://github.com/deadhop/umbrel/issues).
-- With deadhop's behaviour (invoices, payments, the dashboard):
-  [deadhop/server](https://github.com/deadhop/server/issues).
+For problems with the package itself (installing, settings, updates on Umbrel),
+[open an issue here](https://github.com/deadhop/umbrel/issues). Problems with deadhop's behaviour
+(invoices, payments, the dashboard) go to [deadhop/server](https://github.com/deadhop/server/issues).
 
 ## This repository
 

@@ -25,3 +25,7 @@ parity *args: deps
 
 deps:
     @[ -d node_modules ] || npm ci --silent --no-audit --no-fund
+
+# The prose gate CI runs (needs qc: cargo install --locked --git https://github.com/deadhop/qc --tag v0.1.0)
+prose:
+    qc prose
