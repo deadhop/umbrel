@@ -26,7 +26,7 @@ environment:
     note: "The name customers see."
 category: bitcoin
 name: deadhop payments
-version: "0.4.0"
+version: "0.4.0-patch.1"
 tagline: On-chain bitcoin payments from a service with no open port
 icon: https://deadhop.run/favicon.svg
 description: >-
@@ -52,7 +52,7 @@ description: >-
   then Settings, Advanced, Environment variables). Then sign in to the dashboard to create
   invoices and follow payments.
 releaseNotes: >-
-  deadhop server 0.4.0 (https://github.com/deadhop/server/releases/tag/v0.4.0) with dashboard 0.5.0 (https://github.com/deadhop/js/releases/tag/dashboard-v0.5.0).
+  Relays through Tor: a new setting that sends relay connections through the platform's Tor. The privacy audit and warnings now know they run on this platform and its own Electrum server.
 developer: deadhop
 website: https://deadhop.run
 dependencies:
