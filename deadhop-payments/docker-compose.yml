@@ -21,7 +21,7 @@ services:
       APP_PORT: 8080
 
   server:
-    image: ghcr.io/deadhop/server:0.3.2@sha256:af994a77f3606b1f35362fe559041a8a6fe77a5e3c23acd45c9a3ddc638e7016
+    image: ghcr.io/deadhop/server:0.3.3@sha256:9c150a8deaf2538149f217a01dfb55180d54094371ef7f80e23a86c77e4f4220
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -48,13 +48,13 @@ services:
     pids_limit: 128
 
   dashboard:
-    image: ghcr.io/deadhop/dashboard:0.4.1@sha256:7250bc7670d926b2fa423540f95d6f3b82f20d6f9bd1bfa146d9d63daaa2d894
+    image: ghcr.io/deadhop/dashboard:0.4.2@sha256:48beb137cd85ba8ff2f4965728014f0c049ee574e33334c987abd2c24729f204
     user: "1000:1000"
     restart: on-failure
     depends_on:
       - server
     environment:
-      DEADHOP_DASHBOARD_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
+      DEADHOP_RELAYS: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
       DEADHOP_DASHBOARD_PLATFORM: umbrel
     volumes:
       - ${APP_DATA_DIR}/data/public:/public:ro
