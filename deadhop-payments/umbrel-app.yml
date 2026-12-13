@@ -17,6 +17,10 @@ environment:
     services: [server, dashboard]
     default: "wss://relay.contextvm.org,wss://nos.lol,wss://relay.damus.io"
     note: "The Nostr relays the service is reached through, comma-separated."
+  - name: DEADHOP_USE_TOR
+    services: [server]
+    options: ["false", "true"]
+    note: "Relays through Tor: true sends every relay connection through the platform's Tor and locks the proxy, so relays never see this device's address. On StartOS it needs the Tor service."
   - name: DEADHOP_NAME
     services: [server]
     note: "The name customers see."

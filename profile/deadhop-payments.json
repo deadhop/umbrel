@@ -3,7 +3,10 @@
   "fixed": {
     "DEADHOP_DASHBOARD_PLATFORM": "the platform's name",
     "DEADHOP_ELECTRUM": "the platform's Electrum server (electrs or Fulcrum), host:port",
-    "DEADHOP_NETWORK": "the platform's bitcoin network"
+    "DEADHOP_ELECTRUM_ON_DEVICE": "the platform's own Electrum server on this machine (electrs or fulcrum), never one entered by hand",
+    "DEADHOP_NETWORK": "the platform's bitcoin network",
+    "DEADHOP_PLATFORM": "the platform's id: umbrel or startos",
+    "DEADHOP_TOR_PROXY": "the platform's Tor SOCKS proxy, when it has one"
   },
   "settings": [
     {
@@ -47,6 +50,19 @@
         "dashboard"
       ],
       "note": "The Nostr relays the service is reached through, comma-separated."
+    },
+    {
+      "name": "DEADHOP_USE_TOR",
+      "label": "Relays through Tor",
+      "required": false,
+      "options": [
+        "false",
+        "true"
+      ],
+      "services": [
+        "server"
+      ],
+      "note": "Relays through Tor: true sends every relay connection through the platform's Tor and locks the proxy, so relays never see this device's address. On StartOS it needs the Tor service."
     },
     {
       "name": "DEADHOP_NAME",
