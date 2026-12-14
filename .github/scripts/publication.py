@@ -16,6 +16,7 @@ PUBLIC = set(
         "client-go",
         "client-py",
         "client-rs",
+        "deadhop-lnaddr-startos",
         "deadhop-payments-startos",
         "js",
         "lnaddr",

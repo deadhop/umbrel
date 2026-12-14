@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // deadhop's Umbrel community app store: bump, check and parity.
 //
-//   node scripts/umbrel.mjs bump [--app A] [--server TAG] [--dashboard TAG] [--pre] [--revision --notes TEXT]
+//   node scripts/umbrel.mjs bump [--app A] [--<image> TAG …] [--pre] [--revision --notes TEXT]
+//
+// --<image> names a release tag for one of the app's images (scripts/release-lib.mjs,
+// APPS): --server and --dashboard for deadhop-payments, --node for deadhop-lnaddr.
 //   node scripts/umbrel.mjs check [--offline]
 //   node scripts/umbrel.mjs parity [--report]
 //
@@ -14,10 +17,13 @@ import YAML from 'yaml';
 import {
   NoRelease,
   Problem,
+  appOf,
   checkImage,
   differences,
   findRelease,
   followBranch,
+  imageKinds,
+  isFollowBranch,
   knownSettings,
   nextRelease,
   otherFile,
@@ -25,17 +31,21 @@ import {
   platformVersion,
   readRelease,
   releaseNotes,
+  settingNames,
   writeRelease,
 } from './release-lib.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const STORE_ID = 'deadhop';
-/** Compose services that run a deadhop image, by the image they run. */
-const IMAGE_SERVICES = ['server', 'dashboard'];
-/** Settings each package sets itself, never offered to the user. */
-const FIXED = ['DEADHOP_ELECTRUM', 'DEADHOP_NETWORK', 'DEADHOP_DASHBOARD_PLATFORM'];
 /** Umbrel's own apps a deadhop app may depend on. */
-const UMBREL_APPS = ['bitcoin', 'electrs'];
+const UMBREL_APPS = ['bitcoin', 'electrs', 'lightning'];
+/**
+ * Mounts outside ${APP_DATA_DIR}/data/ an app may have, read-only, by app
+ * (CONVENTIONS.md): lnaddr reads LND's invoice macaroon and TLS certificate.
+ */
+const OTHER_MOUNTS = {
+  'deadhop-lnaddr': ['${APP_LIGHTNING_NODE_DATA_DIR}:/lnd:ro'],
+};
 /** Linter warnings CONVENTIONS.md explains: the hardening every service has on purpose. */
 const ACCEPTED_WARNINGS = ['access.security_opt'];
 
@@ -66,10 +76,10 @@ function apps() {
 
 function render(app, release) {
   let compose = read(app, 'docker-compose.yml');
-  for (const service of IMAGE_SERVICES) {
-    const want = release.images[service];
+  for (const kind of imageKinds(app)) {
+    const want = release.images[kind];
     const { name } = parseImage(want);
-    const re = new RegExp(`^(\\s+image: )${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}:\\S+$`, 'm');
+    const re = new RegExp(`^(\\s+image: )${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}:\\S+$`, 'gm');
     if (!re.test(compose)) throw new Problem(`${app}/docker-compose.yml: no image line for ${name}`);
     compose = compose.replace(re, `$1${want}`);
   }
@@ -95,22 +105,21 @@ async function bump(o) {
   const targets = o.app ? [o.app] : apps();
   for (const app of targets) {
     const file = rel('releases', `${app}.json`);
-    const current = readRelease(file);
+    const current = readRelease(file, app);
     let next;
     if (o.revision) {
       if (!o.notes) throw new Problem('--revision needs --notes: what changed in the packaging');
       next = { ...current, revision: current.revision + 1, notes: o.notes };
     } else {
-      let server, dashboard;
+      const found = {};
       try {
-        server = await findRelease('server', { tag: o.server ?? null, pre: !!o.pre });
-        dashboard = await findRelease('dashboard', { tag: o.dashboard ?? null, pre: !!o.pre });
+        for (const kind of imageKinds(app)) found[kind] = await findRelease(app, kind, { tag: o[kind] ?? null, pre: !!o.pre });
       } catch (e) {
         if (!(e instanceof NoRelease)) throw e;
-        console.log(`nothing to follow: ${e.message}`);
-        return;
+        console.log(`${app}: nothing to follow: ${e.message}`);
+        continue;
       }
-      next = nextRelease(current, server, dashboard, o.notes ?? releaseNotes(server, dashboard));
+      next = nextRelease(app, current, found, o.notes ?? releaseNotes(app, found));
     }
     if (!next) {
       console.log(`${app}: up to date (${platformVersion(current, 'umbrel')})`);
@@ -119,7 +128,7 @@ async function bump(o) {
     writeRelease(file, next);
     render(app, next);
     console.log(`${app}: ${platformVersion(current, 'umbrel')} → ${platformVersion(next, 'umbrel')}`);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `branch=${followBranch(next)}\nversion=${platformVersion(next, 'umbrel')}\n`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `branch=${followBranch(app, next)}\nversion=${platformVersion(next, 'umbrel')}\n`);
   }
 }
 
@@ -137,7 +146,7 @@ async function check(o) {
     if (!app.startsWith(`${STORE_ID}-`)) fail(app, `app ids start with ${STORE_ID}- (umbrelOS hides any other)`);
     let release;
     try {
-      release = readRelease(rel('releases', `${app}.json`));
+      release = readRelease(rel('releases', `${app}.json`), app);
     } catch (e) {
       fail(`releases/${app}.json`, e.message);
       continue;
@@ -151,9 +160,14 @@ async function check(o) {
     if (manifest.id !== app) fail(where('umbrel-app.yml'), `id must be ${app}`);
     if (manifest.version !== platformVersion(release, 'umbrel')) fail(where('umbrel-app.yml'), `version is ${manifest.version}, the release says ${platformVersion(release, 'umbrel')}: run just bump`);
     if (normal(manifest.releaseNotes) !== normal(release.notes)) fail(where('umbrel-app.yml'), 'releaseNotes differ from the release notes: run just bump');
-    for (const service of IMAGE_SERVICES) {
-      const image = compose.services?.[service]?.image;
-      if (image !== release.images[service]) fail(where('docker-compose.yml'), `${service} image is ${image}, the release says ${release.images[service]}: run just bump`);
+    // Every service that runs one of the app's images runs the released one.
+    for (const kind of imageKinds(app)) {
+      const { name } = parseImage(release.images[kind]);
+      const services = Object.entries(compose.services ?? {}).filter(([, s]) => (s.image ?? '').startsWith(`${name}:`));
+      if (!services.length) fail(where('docker-compose.yml'), `no service runs ${name}`);
+      for (const [service, s] of services) {
+        if (s.image !== release.images[kind]) fail(where('docker-compose.yml'), `${service} image is ${s.image}, the release says ${release.images[kind]}: run just bump`);
+      }
     }
 
     // CONVENTIONS.md, for every service but app_proxy.
@@ -169,6 +183,7 @@ async function check(o) {
       if (!s.pids_limit) fail(at, 'pids_limit');
       for (const k of ['ports', 'build', 'network_mode', 'privileged', 'cap_add', 'devices', 'pid']) if (k in s) fail(at, `no ${k}`);
       for (const v of s.volumes ?? []) {
+        if (typeof v === 'string' && (OTHER_MOUNTS[app] ?? []).includes(v)) continue;
         if (typeof v !== 'string' || !v.startsWith('${APP_DATA_DIR}/data/')) fail(at, `volume ${JSON.stringify(v)}: bind mounts under \${APP_DATA_DIR}/data/ only`);
       }
       for (const k of Object.keys(s.environment ?? {})) {
@@ -187,20 +202,20 @@ async function check(o) {
         if (compose.services?.[service]?.environment?.[s.name] !== s.default) fail(where('docker-compose.yml'), `${service} sets ${s.name} to the profile default`);
       }
     }
-    for (const k of FIXED) if (!Object.values(compose.services ?? {}).some((s) => s.environment && k in s.environment)) fail(where('docker-compose.yml'), `sets ${k}`);
+    for (const k of appOf(app).fixed) if (!Object.values(compose.services ?? {}).some((s) => s.environment && k in s.environment)) fail(where('docker-compose.yml'), `sets ${k}`);
 
     if (!o.offline) {
-      const used = new Set([...read(app, 'docker-compose.yml').matchAll(/DEADHOP_[A-Z0-9_]+/g)].map((m) => m[0]));
+      const used = settingNames(app, read(app, 'docker-compose.yml'));
       for (const s of profile.settings) used.add(s.name);
       try {
-        const known = knownSettings(release, rel('.cache'));
-        for (const k of [...used].sort()) if (!known.has(k)) fail(app, `${k} is not a setting of the released server or dashboard`);
+        const known = knownSettings(app, release, rel('.cache'));
+        for (const k of [...used].sort()) if (!known.has(k)) fail(app, `${k} is not a setting of the released code`);
       } catch (e) {
         fail(app, `reading the released sources: ${e.message}`);
       }
-      for (const service of IMAGE_SERVICES) {
+      for (const kind of imageKinds(app)) {
         try {
-          await checkImage(release.images[service]);
+          await checkImage(release.images[kind]);
         } catch (e) {
           fail(app, e.message);
         }
@@ -250,14 +265,14 @@ async function parity(o) {
   const out = [];
   for (const app of apps()) {
     const repo = `deadhop/${app}-startos`;
-    const files = await Promise.all(['release.json', 'profile.json', 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: 10 * 60_000 })));
+    const files = await Promise.all(['release.json', 'profile.json', 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: isFollowBranch(app, branch) ? 10 * 60_000 : 0 })));
     if (files.some((f) => f === null)) {
       out.push(`${app}: ${repo} has no release.json, profile.json or scripts/release-lib.mjs on ${branch} or main`);
       continue;
     }
-    const mine = { release: readRelease(rel('releases', `${app}.json`)), profile: JSON.parse(read('profile', `${app}.json`)), lib: read('scripts', 'release-lib.mjs') };
+    const mine = { release: readRelease(rel('releases', `${app}.json`), app), profile: JSON.parse(read('profile', `${app}.json`)), lib: read('scripts', 'release-lib.mjs') };
     const theirs = { release: JSON.parse(files[0].text), profile: JSON.parse(files[1].text), lib: files[2].text };
-    const diff = differences(mine, theirs);
+    const diff = differences(app, mine, theirs);
     if (diff.length) out.push(...diff.map((d) => `${app} vs ${repo}@${files[0].ref}: ${d}`));
     else console.log(`✓ ${app} matches ${repo}@${files[0].ref} (${platformVersion(mine.release, 'umbrel')})`);
   }

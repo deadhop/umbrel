@@ -1,0 +1,81 @@
+# deadhop lnaddr on umbrelOS: lnaddr-node next to the Lightning Node app
+# (LND), and its status page.
+#
+# The node makes only outbound connections (Nostr relays, and LND's REST
+# interface on umbrelOS's internal network) and publishes no port. It uses
+# LND's invoice macaroon, which makes and looks up invoices and can spend
+# nothing. LND's data is mounted read-only, as for every Umbrel app that uses
+# LND; the node reads invoice.macaroon and tls.cert from it, nothing else.
+#
+# The page is a second process of the same image. It reads what the node
+# publishes in data/public (its public key and status) and serves it through
+# app_proxy; it holds no key and talks to nothing.
+#
+# The settings users change live in umbrel-app.yml (environment:); umbrelOS
+# adds the values they enter on top of this file. Leave those out here, except
+# for a default: a node with no gateway yet waits in setup mode, and the page
+# says what to enter.
+#
+# Image references are written by `just bump` from
+# releases/deadhop-lnaddr.json. Rules for this file: CONVENTIONS.md.
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: deadhop-lnaddr_page_1
+      APP_PORT: 8080
+
+  node:
+    image: ghcr.io/deadhop/lnaddr-node:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      # What only this package knows: umbrelOS runs the node, LND is the
+      # Lightning Node app on this device, and umbrelOS's Tor is here. Relays
+      # use that Tor when LNADDR_NODE_USE_TOR is true in the app's settings.
+      LNADDR_NODE_PLATFORM: umbrel
+      LNADDR_NODE_BACKEND: lnd
+      LNADDR_NODE_BACKEND_URL: "https://${APP_LIGHTNING_NODE_IP}:${APP_LIGHTNING_NODE_REST_PORT}"
+      LNADDR_NODE_BACKEND_SECRET_FILE: "/lnd/data/chain/bitcoin/${APP_BITCOIN_NETWORK}/invoice.macaroon"
+      LNADDR_NODE_BACKEND_TLS_CERT_FILE: /lnd/tls.cert
+      LNADDR_NODE_NETWORK: "${APP_BITCOIN_NETWORK}"
+      LNADDR_NODE_TOR_PROXY: "socks5://${TOR_PROXY_IP}:${TOR_PROXY_PORT}"
+      LNADDR_NODE_RELAYS: "wss://relay.contextvm.org,wss://relay2.contextvm.org"
+      LNADDR_NODE_DATA_DIR: /data
+      LNADDR_NODE_PUBLIC_DIR: /public
+    volumes:
+      - ${APP_DATA_DIR}/data/node:/data
+      - ${APP_DATA_DIR}/data/public:/public
+      - ${APP_LIGHTNING_NODE_DATA_DIR}:/lnd:ro
+    # Healthy once it is serving: the image has no shell, so the node's own
+    # command reads its status.
+    healthcheck:
+      test: ["CMD", "/lnaddr-node", "ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+
+  page:
+    image: ghcr.io/deadhop/lnaddr-node:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: ["page"]
+    user: "1000:1000"
+    restart: on-failure
+    environment:
+      LNADDR_NODE_PLATFORM: umbrel
+      LNADDR_NODE_PUBLIC_DIR: /public
+      LNADDR_NODE_PAGE_LISTEN: "0.0.0.0:8080"
+    volumes:
+      - ${APP_DATA_DIR}/data/public:/public:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 32

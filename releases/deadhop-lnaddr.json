@@ -1,0 +1,8 @@
+{
+  "version": "0.0.0",
+  "revision": 0,
+  "images": {
+    "node": "ghcr.io/deadhop/lnaddr-node:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "notes": "Placeholder until the first deadhop lnaddr release: the digest of zeros names no image, and just bump replaces it."
+}

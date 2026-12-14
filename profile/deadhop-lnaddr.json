@@ -1,0 +1,64 @@
+{
+  "about": "The settings deadhop lnaddr offers on node platforms (Umbrel, StartOS). Identical in deadhop/umbrel and deadhop/deadhop-lnaddr-startos: `just parity` compares them.",
+  "fixed": {
+    "LNADDR_NODE_BACKEND": "lnd: the platform's LND",
+    "LNADDR_NODE_BACKEND_SECRET_FILE": "the macaroon the platform's LND gives other apps",
+    "LNADDR_NODE_BACKEND_TLS_CERT_FILE": "LND's TLS certificate, pinned",
+    "LNADDR_NODE_BACKEND_URL": "LND's REST address on the platform's internal network",
+    "LNADDR_NODE_NETWORK": "the platform's bitcoin network",
+    "LNADDR_NODE_PLATFORM": "the platform's id: umbrel or startos",
+    "LNADDR_NODE_TOR_PROXY": "the platform's Tor SOCKS proxy, when it has one"
+  },
+  "settings": [
+    {
+      "name": "LNADDR_NODE_GATEWAYS",
+      "label": "Gateway keys",
+      "required": true,
+      "services": [
+        "node"
+      ],
+      "note": "Required. The public key (npub) of the gateway that serves your Lightning address, as lnaddr-gateway pubkey prints it on the public host. Comma-separate several."
+    },
+    {
+      "name": "LNADDR_NODE_ADDRESSES",
+      "label": "Addresses",
+      "required": true,
+      "services": [
+        "node"
+      ],
+      "note": "Required. The names before the @ that this node makes invoices for, comma-separated: alice serves alice@ the gateway's domain."
+    },
+    {
+      "name": "LNADDR_NODE_ADMINS",
+      "label": "Admin keys",
+      "required": false,
+      "services": [
+        "node"
+      ],
+      "note": "Nostr public keys (npub or hex), comma-separated, that may list this node's invoices and manage its relays from the console. Leave empty if you only use the gateway."
+    },
+    {
+      "name": "LNADDR_NODE_RELAYS",
+      "label": "Relays",
+      "required": false,
+      "default": "wss://relay.contextvm.org,wss://relay2.contextvm.org",
+      "services": [
+        "node"
+      ],
+      "note": "The Nostr relays the gateway reaches this node through, comma-separated. The gateway must use at least one of them."
+    },
+    {
+      "name": "LNADDR_NODE_USE_TOR",
+      "label": "Relays through Tor",
+      "required": false,
+      "options": [
+        "false",
+        "true"
+      ],
+      "services": [
+        "node"
+      ],
+      "note": "Relays through Tor: true sends every relay connection through the platform's Tor and locks the proxy, so relays never see this device's address. On StartOS it needs the Tor service."
+    }
+  ]
+}

@@ -5,7 +5,7 @@ app or a change that breaks one fails CI.
 
 ## Naming
 
-✓ The app id is `deadhop-<product>` (`deadhop-payments`, later `deadhop-lnaddr`,
+✓ The app id is `deadhop-<product>` (`deadhop-payments`, `deadhop-lnaddr`, later
 `deadhop-relay`) and equals its directory. umbrelOS hides apps of a community store whose id
 does not start with the store id, and an id can never change after a release.
 
@@ -50,21 +50,29 @@ here.
 services make outbound connections only, and the dashboard is reached through `app_proxy`.
 
 ✓ Volumes are bind mounts under `${APP_DATA_DIR}/data/` only, each with a `.gitkeep` so it
-exists with the right owner.
+exists with the right owner. The one exception is listed in `OTHER_MOUNTS` in
+`scripts/umbrel.mjs`: deadhop lnaddr mounts `${APP_LIGHTNING_NODE_DATA_DIR}:/lnd:ro`, LND's data,
+read-only, as every Umbrel app that uses LND does. It reads `invoice.macaroon` and `tls.cert`
+from it and nothing else. umbrelOS offers no narrower mount: LND's credentials are files in its
+data directory.
 
 ✓ A user setting (one in the profile) appears in compose only to give its default. umbrelOS
 adds the value the user enters on top of this file. Leaving the others out is what lets a fresh
 install wait in setup mode instead of starting half configured.
 
-✓ The package sets `DEADHOP_ELECTRUM` (from `APP_ELECTRS_NODE_IP`/`_PORT`, which is electrs, or
-Fulcrum, which implements the same protocol), `DEADHOP_NETWORK` (from `APP_BITCOIN_NETWORK`) and
-`DEADHOP_DASHBOARD_PLATFORM: umbrel`.
+✓ Each app sets what only the package knows, listed as `fixed` for the app in
+`scripts/release-lib.mjs`. deadhop payments sets `DEADHOP_ELECTRUM` (from
+`APP_ELECTRS_NODE_IP`/`_PORT`, which is electrs, or Fulcrum, which implements the same
+protocol), `DEADHOP_NETWORK` (from `APP_BITCOIN_NETWORK`) and `DEADHOP_DASHBOARD_PLATFORM:
+umbrel`. deadhop lnaddr sets `LNADDR_NODE_PLATFORM: umbrel` and LND's address, macaroon,
+certificate and network.
 
-✓ Every `DEADHOP_*` name is a setting of the server or dashboard release the app ships.
+✓ Every setting name (`DEADHOP_*`, `LNADDR_NODE_*`) is a setting of the release the app ships.
 
 ## What an app never does
 
-An app never holds a key that can spend. Payments go to the user's own account key. It never
+An app never holds a key that can spend. Payments go to the user's own account key, and
+deadhop lnaddr uses LND's invoice macaroon, which makes and looks up invoices only. It never
 derives a secret from `APP_SEED` for anything wallet-related (Umbrel forbids it, and deadhop does
 not need one). It never asks the user to use SSH or a terminal for normal use, because setup
 happens in the dashboard and Umbrel's settings panel.
@@ -76,5 +84,6 @@ happens in the dashboard and Umbrel's settings panel.
    `profile/deadhop-<product>.json`.
 3. Create `deadhop/deadhop-<product>-startos` from the payments one, with the same profile.
    Both must exist before `just parity` passes.
-4. Add the image sources to `SOURCES` in `scripts/release-lib.mjs` if the product ships other
-   images, and copy the file to every StartOS repository.
+4. Add the app to `APPS` in `scripts/release-lib.mjs` (its images, setting prefix, fixed
+   settings and follow branch), add it to the matrix in `.github/workflows/follow.yml`, and copy
+   `release-lib.mjs` to every StartOS repository.
