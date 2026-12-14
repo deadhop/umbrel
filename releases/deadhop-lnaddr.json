@@ -1,8 +1,8 @@
 {
-  "version": "0.0.0",
+  "version": "0.2.0",
   "revision": 0,
   "images": {
-    "node": "ghcr.io/deadhop/lnaddr-node:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    "node": "ghcr.io/deadhop/lnaddr-node:0.2.0@sha256:4a110982b6f7ac715b6d576a030db7a8cbf8a599028871e556b64259d9d53f43"
   },
-  "notes": "Placeholder until the first deadhop lnaddr release: the digest of zeros names no image, and just bump replaces it."
+  "notes": "deadhop lnaddr 0.2.0 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.0)."
 }
