@@ -38,8 +38,10 @@ export const APPS = {
       'LNADDR_NODE_BACKEND',
       'LNADDR_NODE_BACKEND_URL',
       'LNADDR_NODE_BACKEND_SECRET_FILE',
-      'LNADDR_NODE_BACKEND_TLS_CERT_FILE',
       'LNADDR_NODE_NETWORK',
+      // How the node trusts LND's certificate differs by platform: Umbrel pins
+      // LND's tls.cert (TLS_CERT_FILE); StartOS checks its bridge's
+      // certificate against the authority in it (TLS_CA_FILE).
     ],
     follow: 'follow/lnaddr-',
     images: {
