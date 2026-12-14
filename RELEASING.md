@@ -1,8 +1,17 @@
 # Releasing deadhop on Umbrel
 
-For maintainers, human or agent. The StartOS package
-([deadhop/deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos))
-has a RELEASING.md with the same headings, and the two move together.
+For maintainers, human or agent. Each app's StartOS package
+([deadhop/deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos),
+[deadhop/deadhop-lnaddr-startos](https://github.com/deadhop/deadhop-lnaddr-startos))
+has a RELEASING.md with the same headings, and each app moves together with its package.
+
+| App | Follows | Follow branch |
+| --- | --- | --- |
+| `deadhop-payments` | deadhop/server `vX.Y.Z` (its version) and deadhop/js `dashboard-vX.Y.Z` | `follow/<version>` |
+| `deadhop-lnaddr` | deadhop/lnaddr `vX.Y.Z`, one image (`ghcr.io/deadhop/lnaddr-node`) for the node and its page | `follow/lnaddr-<version>` |
+
+The sections below use payments as the example; lnaddr is the same with `--node` in place of
+`--server` and `--dashboard`, and `--app deadhop-lnaddr`.
 
 ## How a release reaches Umbrel
 
@@ -53,6 +62,9 @@ gh workflow run follow.yml -R deadhop/umbrel
 gh workflow run follow.yml -R deadhop/deadhop-payments-startos
 # a given release, or a pre-release for testing:
 gh workflow run follow.yml -R deadhop/umbrel -f server=v0.2.0 -f dashboard=dashboard-v0.3.0
+# lnaddr (both jobs run each app; deadhop-lnaddr-startos has only lnaddr's):
+gh workflow run follow.yml -R deadhop/deadhop-lnaddr-startos
+gh workflow run follow.yml -R deadhop/umbrel -f node=v0.2.0
 ```
 
 When the workflow cannot run, do the same thing locally.

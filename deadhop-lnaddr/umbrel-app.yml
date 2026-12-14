@@ -1,0 +1,63 @@
+manifestVersion: 2.0
+id: deadhop-lnaddr
+storage:
+  dataRoot: data
+environment:
+  - name: LNADDR_NODE_GATEWAYS
+    services: [node]
+    note: "Required. The public key (npub) of the gateway that serves your Lightning address, as lnaddr-gateway pubkey prints it on the public host. Comma-separate several."
+  - name: LNADDR_NODE_ADDRESSES
+    services: [node]
+    note: "Required. The names before the @ that this node makes invoices for, comma-separated: alice serves alice@ the gateway's domain."
+  - name: LNADDR_NODE_ADMINS
+    services: [node]
+    note: "Nostr public keys (npub or hex), comma-separated, that may list this node's invoices and manage its relays from the console. Leave empty if you only use the gateway."
+  - name: LNADDR_NODE_RELAYS
+    services: [node]
+    default: "wss://relay.contextvm.org,wss://relay2.contextvm.org"
+    note: "The Nostr relays the gateway reaches this node through, comma-separated. The gateway must use at least one of them."
+  - name: LNADDR_NODE_USE_TOR
+    services: [node]
+    options: ["false", "true"]
+    note: "Relays through Tor: true sends every relay connection through the platform's Tor and locks the proxy, so relays never see this device's address. On StartOS it needs the Tor service."
+category: bitcoin
+name: deadhop lnaddr
+version: "0.2.1"
+tagline: A Lightning address for your node, with no open port
+icon: https://deadhop.run/favicon.svg
+description: >-
+  Beta: deadhop lnaddr is beta software, and there could be bugs. It has only been tested with
+  small amounts, so start small, with sums you can afford to lose. Known problems are in the
+  open issues at https://github.com/deadhop/lnaddr/issues.
+
+
+  Before you start: a Lightning address (you@yourdomain.com) is a web address, so it needs a
+  public host with your domain. Run lnaddr-gateway there (https://deadhop.run/docs/lnaddr/quickstart.html)
+  and have its public key ready. This app is the other half, next to your Lightning node.
+
+
+  This app runs lnaddr-node next to the Lightning Node app (LND). It opens no port: your
+  gateway asks it for invoices over Nostr relays, encrypted end to end, using ContextVM (MCP
+  over Nostr), and checks every invoice before a payer's wallet sees it. The app uses LND's
+  invoice macaroon, which can make and look up invoices but never spend.
+
+
+  Open the app after installing: its page shows this node's public key, to give your gateway,
+  and what is still missing. Enter the gateway's key and your addresses in the app's settings
+  (right-click the icon, then Settings, Advanced, Environment variables).
+releaseNotes: >-
+  deadhop lnaddr 0.2.1 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.1).
+developer: deadhop
+website: https://deadhop.run
+dependencies:
+  - lightning
+repo: https://github.com/deadhop/lnaddr
+support: https://github.com/deadhop/umbrel/issues
+port: 3090
+gallery:
+  - https://deadhop.run/shots/lnaddr-overview.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: deadhop
+submission: https://github.com/deadhop/umbrel

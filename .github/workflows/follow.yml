@@ -1,9 +1,12 @@
-# Follow deadhop releases. Every day (or by hand) this looks for a newer
-# server (deadhop/server, v* tags) or dashboard (deadhop/js, dashboard-v*
-# tags) release, runs `just bump`, and opens a pull request on the branch
-# follow/<version>. The StartOS repository runs the same job and opens its
-# pull request on the same branch name, so each one's parity check compares
-# the two. RELEASING.md says how to review and merge them.
+# Follow deadhop releases, one job per app. Every day (or by hand) each job
+# looks for newer releases of its app's images (scripts/release-lib.mjs,
+# APPS: for deadhop-payments the server, deadhop/server v* tags, and the
+# dashboard, deadhop/js dashboard-v* tags; for deadhop-lnaddr the node,
+# deadhop/lnaddr v* tags), runs `just bump --app`, and opens a pull request
+# on the app's follow branch (follow/<version>, follow/lnaddr-<version>).
+# The app's StartOS repository runs the same job and opens its pull request
+# on the same branch name, so each one's parity check compares the two.
+# RELEASING.md says how to review and merge them.
 #
 # With nothing to follow, it checks that main still matches the StartOS
 # package and fails (GitHub then emails the maintainers) when it does not.
@@ -19,6 +22,9 @@ on:
         required: false
       dashboard:
         description: 'Dashboard release tag (default: the newest release)'
+        required: false
+      node:
+        description: 'lnaddr release tag (default: the newest release)'
         required: false
       pre:
         description: 'Take pre-releases'
@@ -37,8 +43,13 @@ concurrency:
 
 jobs:
   follow:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [deadhop-payments, deadhop-lnaddr]
     runs-on: ubuntu-24.04
     env:
+      APP: ${{ matrix.app }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -52,11 +63,16 @@ jobs:
         env:
           SERVER: ${{ inputs.server }}
           DASHBOARD: ${{ inputs.dashboard }}
+          NODE: ${{ inputs.node }}
           PRE: ${{ inputs.pre }}
         run: |
-          set -- bump
-          [ -n "$SERVER" ] && set -- "$@" --server "$SERVER"
-          [ -n "$DASHBOARD" ] && set -- "$@" --dashboard "$DASHBOARD"
+          set -- bump --app "$APP"
+          if [ "$APP" = deadhop-payments ]; then
+            [ -n "$SERVER" ] && set -- "$@" --server "$SERVER"
+            [ -n "$DASHBOARD" ] && set -- "$@" --dashboard "$DASHBOARD"
+          else
+            [ -n "$NODE" ] && set -- "$@" --node "$NODE"
+          fi
           [ "$PRE" = true ] && set -- "$@" --pre
           node scripts/umbrel.mjs "$@"
       - name: Open the pull request
@@ -73,12 +89,12 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BRANCH"
           git add -A
-          git commit -m "deadhop-payments $VERSION"
+          git commit -m "$APP $VERSION"
           git push origin "$BRANCH"
           {
-            echo "Follows the new deadhop release: $(jq -r .notes releases/deadhop-payments.json)"
+            echo "Follows the new deadhop release: $(jq -r .notes "releases/$APP.json")"
             echo
-            echo "The StartOS package gets the same pull request on the branch \`$BRANCH\` in deadhop/deadhop-payments-startos."
+            echo "The StartOS package gets the same pull request on the branch \`$BRANCH\` in deadhop/$APP-startos."
             echo
             echo "Before merging (RELEASING.md, *Merge a follow pull request*):"
             echo "- [ ] ci is green here, parity included"
@@ -90,7 +106,7 @@ jobs:
           # allows it (Settings, Actions, "Allow GitHub Actions to create and
           # approve pull requests"). Otherwise an issue carries the same
           # checklist and a link that opens the pull request in one click.
-          if ! gh pr create --head "$BRANCH" --title "deadhop-payments $VERSION" --body-file body.md; then
+          if ! gh pr create --head "$BRANCH" --title "$APP $VERSION" --body-file body.md; then
             {
               echo "**Open the pull request:** https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
               echo
@@ -98,7 +114,7 @@ jobs:
               echo
               cat body.md
             } > issue.md
-            gh issue create --title "Follow: deadhop-payments $VERSION is ready on $BRANCH" --body-file issue.md
+            gh issue create --title "Follow: $APP $VERSION is ready on $BRANCH" --body-file issue.md
           fi
       - name: Still in step with StartOS
         if: steps.bump.outputs.branch == ''

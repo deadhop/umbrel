@@ -23,15 +23,17 @@ deadhop's community app store for [umbrelOS](https://umbrel.com).
 | App | What | Needs |
 | --- | --- | --- |
 | [deadhop payments](deadhop-payments/) | On-chain bitcoin payments from a service with no open port: invoices, payments seen and confirmed, a dashboard. Payments go to your own wallet. | umbrelOS 2.0 or later, Bitcoin Node, and Electrs or Fulcrum |
+| [deadhop lnaddr](deadhop-lnaddr/) | The node half of a Lightning address (`you@yourdomain.com`) for a node with no open port: makes invoices for your gateway over Nostr. | umbrelOS 2.0 or later, Lightning Node (LND), and [lnaddr-gateway](https://deadhop.run/docs/lnaddr/quickstart.html) on a public host with your domain |
 
 ## Install
 
 1. In umbrelOS, open the **App Store**, then **⋯ → Community App Stores**.
 2. Paste `https://github.com/deadhop/umbrel` and add it.
-3. Open **deadhop**, then **deadhop payments**, and install it. If you have no
-   Electrum server, Umbrel asks you to install Electrs or Fulcrum first.
-4. Open the app. Its setup page asks a few questions and lists what to enter in the app's
-   settings. Right-click the icon, then **Settings → Advanced → Environment variables**.
+3. Open **deadhop**, then **deadhop payments** or **deadhop lnaddr**, and install it. Umbrel
+   asks you to install what it needs first (an Electrum server for payments, Lightning Node for
+   lnaddr).
+4. Open the app. Its page says what to enter in the app's settings. Right-click the icon, then
+   **Settings → Advanced → Environment variables**.
 
 [Run it on Umbrel](https://deadhop.run/docs/deploy-umbrel.html) has every step, with what to
 check before your first real payment.
@@ -46,7 +48,8 @@ release (the same day for a security fix). umbrelOS then offers the update on th
 
 For problems with the package itself (installing, settings, updates on Umbrel),
 [open an issue here](https://github.com/deadhop/umbrel/issues). Problems with deadhop's behaviour
-(invoices, payments, the dashboard) go to [deadhop/server](https://github.com/deadhop/server/issues).
+(invoices, payments, the dashboard) go to [deadhop/server](https://github.com/deadhop/server/issues),
+and lnaddr's to [deadhop/lnaddr](https://github.com/deadhop/lnaddr/issues).
 
 ## This repository
 
@@ -54,7 +57,7 @@ For problems with the package itself (installing, settings, updates on Umbrel),
 | --- | --- |
 | `umbrel-app-store.yml` | The store: id `deadhop`. Every app id starts with `deadhop-`. |
 | `<app>/` | An app as umbrelOS installs it: `umbrel-app.yml`, `docker-compose.yml`, its `data/` folders |
-| `releases/<app>.json` | What the app ships: the server version, the packaging revision, both images pinned by digest. Only `just bump` writes it. |
+| `releases/<app>.json` | What the app ships: the component version, the packaging revision, its images pinned by digest. Only `just bump` writes it. |
 | `profile/<app>.json` | The settings the app offers. The StartOS package has the same file. |
 | `scripts/` | `umbrel.mjs` (bump, check, parity) and `release-lib.mjs`, shared byte for byte with the StartOS packages |
 | `vendor/umbrel-lint/` | Umbrel's own app linter, pinned |
