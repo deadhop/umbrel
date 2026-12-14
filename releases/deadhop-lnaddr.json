@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "revision": 0,
   "images": {
-    "node": "ghcr.io/deadhop/lnaddr-node:0.2.0@sha256:4a110982b6f7ac715b6d576a030db7a8cbf8a599028871e556b64259d9d53f43"
+    "node": "ghcr.io/deadhop/lnaddr-node:0.2.1@sha256:08cb7fdf92f5edf9989708309bf981866f833583c952ac931c280eb4a82583fb"
   },
-  "notes": "deadhop lnaddr 0.2.0 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.0)."
+  "notes": "deadhop lnaddr 0.2.1 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.1)."
 }
