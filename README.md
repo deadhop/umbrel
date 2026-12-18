@@ -45,7 +45,7 @@ The relay's page lists its addresses and who can use each one.
 
 | Address | Who can use it | What it needs |
 | --- | --- | --- |
-| `ws://….onion/relay` | deadhop on this Umbrel or elsewhere, and clients that use Tor | **Remote Tor access** on in Umbrel's settings |
+| `ws://….onion/relay` | deadhop with its relays through Tor, and clients that use Tor | **Remote Tor access** on in Umbrel's settings, and **Relays through Tor** (`DEADHOP_USE_TOR`) on in deadhop payments |
 | `wss://relay.example.com` | everyone, customers' browsers included | a tunnel or reverse proxy with your domain, pointed at `http://deadhop-relay_relay_1:7447` |
 | `wss://umbrel.local:3091/relay` | browsers on your network that trust your Umbrel's certificate | nothing |
 

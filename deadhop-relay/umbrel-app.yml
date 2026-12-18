@@ -36,7 +36,8 @@ description: >-
 
 
   Two addresses work for the service. With Remote Tor access on in Umbrel's settings, the relay has
-  an onion address, which needs no domain. For customers' browsers, point a tunnel with your own
+  an onion address, which needs no domain; deadhop payments reaches it once its Relays through Tor
+  setting is on. For customers' browsers, point a tunnel with your own
   domain (the Cloudflare Tunnel app, for example) at the relay.
 releaseNotes: >-
   Placeholder until the first deadhop relay release with an image: the digest of zeros names no image, and just bump replaces it.
