@@ -1,0 +1,56 @@
+manifestVersion: 2.0
+id: deadhop-relay
+environment:
+  - name: DEADHOP_RELAY_WHITELIST
+    services: [relay]
+    note: "Required. Your deadhop service's public keys, comma-separated: invoices=npub1...,admin=npub1.... The deadhop dashboard shows both at the bottom of Overview. The admin key alone makes an admin-only relay."
+  - name: DEADHOP_RELAY_PUBLIC_URLS
+    services: [relay]
+    note: "The wss:// address your tunnel or reverse proxy gives this relay, such as wss://relay.example.com. Comma-separate several. The addresses this device gives it are already known. Clients must use a listed address."
+  - name: DEADHOP_RELAY_NAME
+    services: [relay]
+    note: "The name on the relay's status page and in its relay information, at most 64 characters."
+category: networking
+name: deadhop relay
+version: "0.0.0"
+tagline: Your own Nostr relay for deadhop, and nothing else
+icon: https://deadhop.run/favicon.svg
+description: >-
+  Beta: deadhop relay is beta software, and there could be bugs. Known problems are in the open
+  issues at https://github.com/deadhop/relay/issues.
+
+
+  Before you start: have the public keys of your deadhop service ready. The deadhop dashboard
+  shows both at the bottom of Overview, whether the service runs on this Umbrel or elsewhere.
+
+
+  deadhop has no open port: customers and operators reach it only through Nostr relays. This app
+  is a relay of your own for it. Anyone may send a request to your service's keys, only your
+  service may answer, and everything else is refused. It is not a general Nostr relay: it stores
+  no notes, and nothing is written to disk.
+
+
+  Open the app after installing: its page says what to enter in the app's settings (right-click
+  the icon, then Settings, Advanced, Environment variables). It then lists the relay's addresses,
+  who can use each one, and whether your service is connected.
+
+
+  Two addresses work for the service. With Remote Tor access on in Umbrel's settings, the relay has
+  an onion address, which needs no domain. For customers' browsers, point a tunnel with your own
+  domain (the Cloudflare Tunnel app, for example) at the relay.
+releaseNotes: >-
+  Placeholder until the first deadhop relay release with an image: the digest of zeros names no image, and just bump replaces it.
+developer: deadhop
+website: https://deadhop.run
+dependencies: []
+repo: https://github.com/deadhop/relay
+support: https://github.com/deadhop/umbrel/issues
+port: 3091
+gallery:
+  - https://deadhop.run/shots/relay-operator.webp
+  - https://deadhop.run/shots/relay-status.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: deadhop
+submission: https://github.com/deadhop/umbrel
