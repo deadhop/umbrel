@@ -1,0 +1,61 @@
+# deadhop relay on umbrelOS: one container, no volume (the relay keeps nothing
+# on disk).
+#
+# umbrelOS gives an app one port. Behind it is the relay's operator listener
+# (7448): the operator page, which the Umbrel login covers, and the relay
+# itself at /relay, the only path it does not. Nostr clients cannot send
+# Umbrel's cookie, and the relay decides for itself what it accepts.
+#
+# 7447 is the relay with its public status page and no operator page. No port
+# is published for it: a tunnel app on this device reaches it over umbrelOS's
+# Docker network, at deadhop-relay_relay_1:7447.
+#
+# The settings users change live in umbrel-app.yml (environment:); umbrelOS
+# adds the values they enter on top of this file. Leave those out here: a relay
+# with no key yet waits in setup mode, and its page says what to enter.
+#
+# Image references are written by `just bump` from releases/deadhop-relay.json.
+# Rules for this file: CONVENTIONS.md.
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: deadhop-relay_relay_1
+      APP_PORT: 7448
+      PROXY_AUTH_WHITELIST: "/relay"
+
+  relay:
+    image: ghcr.io/deadhop/relay:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 10s
+    environment:
+      # What only this package knows: umbrelOS runs the relay, and these are
+      # the app's addresses. The onion one exists once Remote Tor access is on;
+      # until then umbrelOS gives a placeholder, which the relay leaves out.
+      DEADHOP_RELAY_PLATFORM: umbrel
+      DEADHOP_RELAY_PLATFORM_URLS: "wss://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/relay,ws://${APP_HIDDEN_SERVICE}/relay"
+      DEADHOP_RELAY_LISTEN: "0.0.0.0:7447"
+      DEADHOP_RELAY_STATS_LISTEN: "0.0.0.0:7448"
+      # umbrelOS does not tell apps who is connecting: every client comes from
+      # its gateway's address. So the limits per address are the relay's own
+      # limits (512 connections), or everyone would share one client's share.
+      # Connections reserved for your service's keys still keep a place for it.
+      DEADHOP_RELAY_CONNECTIONS_PER_IP: "512"
+      DEADHOP_RELAY_CONNECTIONS_PER_V4_PREFIX: "0"
+      DEADHOP_RELAY_HANDSHAKES_PER_IP: "0"
+      DEADHOP_RELAY_PUBLIC_EVENTS_PER_MIN: "6000"
+    # Healthy once it serves. The image has no shell, so the relay's own
+    # command asks it.
+    healthcheck:
+      test: ["CMD", "/deadhop-relay", "ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64

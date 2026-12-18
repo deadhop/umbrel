@@ -2,16 +2,19 @@
 
 For maintainers, human or agent. Each app's StartOS package
 ([deadhop/deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos),
-[deadhop/deadhop-lnaddr-startos](https://github.com/deadhop/deadhop-lnaddr-startos))
+[deadhop/deadhop-lnaddr-startos](https://github.com/deadhop/deadhop-lnaddr-startos),
+[deadhop/deadhop-relay-startos](https://github.com/deadhop/deadhop-relay-startos))
 has a RELEASING.md with the same headings, and each app moves together with its package.
 
 | App | Follows | Follow branch |
 | --- | --- | --- |
 | `deadhop-payments` | deadhop/server `vX.Y.Z` (its version) and deadhop/js `dashboard-vX.Y.Z` | `follow/<version>` |
 | `deadhop-lnaddr` | deadhop/lnaddr `vX.Y.Z`, one image (`ghcr.io/deadhop/lnaddr-node`) for the node and its page | `follow/lnaddr-<version>` |
+| `deadhop-relay` | deadhop/relay `vX.Y.Z`, one image (`ghcr.io/deadhop/relay`) | `follow/relay-<version>` |
 
 The sections below use payments as the example; lnaddr is the same with `--node` in place of
-`--server` and `--dashboard`, and `--app deadhop-lnaddr`.
+`--server` and `--dashboard`, and `--app deadhop-lnaddr`. For the relay it is `--relay` and
+`--app deadhop-relay`.
 
 ## How a release reaches Umbrel
 

@@ -48,6 +48,16 @@ export const APPS = {
       node: { repo: 'deadhop/lnaddr', prefix: 'v', label: 'deadhop lnaddr', dirs: ['src'] },
     },
   },
+  'deadhop-relay': {
+    settings: 'DEADHOP_RELAY_',
+    fixed: ['DEADHOP_RELAY_PLATFORM', 'DEADHOP_RELAY_PLATFORM_URLS'],
+    follow: 'follow/relay-',
+    images: {
+      // The source builds the limits' names from a prefix; the compose
+      // file spells them out.
+      relay: { repo: 'deadhop/relay', prefix: 'v', label: 'deadhop relay', dirs: ['src', 'deploy/compose.yaml'] },
+    },
+  },
 };
 
 export class Problem extends Error {}

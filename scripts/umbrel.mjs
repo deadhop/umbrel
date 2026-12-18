@@ -4,7 +4,7 @@
 //   node scripts/umbrel.mjs bump [--app A] [--<image> TAG …] [--pre] [--revision --notes TEXT]
 //
 // --<image> names a release tag for one of the app's images (scripts/release-lib.mjs,
-// APPS): --server and --dashboard for deadhop-payments, --node for deadhop-lnaddr.
+// APPS): --server and --dashboard for deadhop-payments, --node for deadhop-lnaddr, --relay for deadhop-relay.
 //   node scripts/umbrel.mjs check [--offline]
 //   node scripts/umbrel.mjs parity [--report]
 //
