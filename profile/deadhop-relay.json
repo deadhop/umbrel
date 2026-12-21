@@ -1,0 +1,36 @@
+{
+  "about": "The settings deadhop relay offers on node platforms (Umbrel, StartOS). Identical in deadhop/umbrel and deadhop/deadhop-relay-startos: `just parity` compares them.",
+  "fixed": {
+    "DEADHOP_RELAY_PLATFORM": "the platform's id: umbrel or startos",
+    "DEADHOP_RELAY_PLATFORM_URLS": "the addresses the platform gives the relay: .local, onion and, on StartOS, its domains"
+  },
+  "settings": [
+    {
+      "name": "DEADHOP_RELAY_WHITELIST",
+      "label": "Keys to carry",
+      "required": true,
+      "services": [
+        "relay"
+      ],
+      "note": "Required. Your deadhop service's public keys, comma-separated: invoices=npub1...,admin=npub1.... The deadhop dashboard shows both at the bottom of Overview. The admin key alone makes an admin-only relay."
+    },
+    {
+      "name": "DEADHOP_RELAY_PUBLIC_URLS",
+      "label": "Public addresses",
+      "required": false,
+      "services": [
+        "relay"
+      ],
+      "note": "The wss:// address your tunnel or reverse proxy gives this relay, such as wss://relay.example.com. Comma-separate several. The addresses this device gives it are already known. Clients must use a listed address."
+    },
+    {
+      "name": "DEADHOP_RELAY_NAME",
+      "label": "Relay name",
+      "required": false,
+      "services": [
+        "relay"
+      ],
+      "note": "The name on the relay's status page and in its relay information, at most 64 characters."
+    }
+  ]
+}

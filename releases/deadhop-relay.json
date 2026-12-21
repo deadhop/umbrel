@@ -1,0 +1,8 @@
+{
+  "version": "0.5.0",
+  "revision": 0,
+  "images": {
+    "relay": "ghcr.io/deadhop/relay:0.5.0@sha256:90180ded720c4c33db74a93253a8efb4a3cea644c36b25107b41381d21efd9d3"
+  },
+  "notes": "deadhop relay 0.5.0 (https://github.com/deadhop/relay/releases/tag/v0.5.0)."
+}

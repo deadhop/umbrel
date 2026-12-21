@@ -5,7 +5,7 @@ app or a change that breaks one fails CI.
 
 ## Naming
 
-✓ The app id is `deadhop-<product>` (`deadhop-payments`, `deadhop-lnaddr`, later
+✓ The app id is `deadhop-<product>` (`deadhop-payments`, `deadhop-lnaddr`,
 `deadhop-relay`) and equals its directory. umbrelOS hides apps of a community store whose id
 does not start with the store id, and an id can never change after a release.
 
@@ -47,7 +47,9 @@ here.
 `compose.yaml`.
 
 ✓ No `ports`, `build`, `network_mode`, `privileged`, `cap_add`, `devices` or `pid`. deadhop
-services make outbound connections only, and the dashboard is reached through `app_proxy`.
+services make outbound connections only, and the dashboard is reached through `app_proxy`. deadhop relay
+accepts connections, also through `app_proxy`: its `PROXY_AUTH_WHITELIST` names `/relay` and
+nothing else, so the operator page stays behind the Umbrel login.
 
 ✓ Volumes are bind mounts under `${APP_DATA_DIR}/data/` only, each with a `.gitkeep` so it
 exists with the right owner. The one exception is listed in `OTHER_MOUNTS` in
@@ -65,7 +67,8 @@ install wait in setup mode instead of starting half configured.
 `APP_ELECTRS_NODE_IP`/`_PORT`, which is electrs, or Fulcrum, which implements the same
 protocol), `DEADHOP_NETWORK` (from `APP_BITCOIN_NETWORK`) and `DEADHOP_DASHBOARD_PLATFORM:
 umbrel`. deadhop lnaddr sets `LNADDR_NODE_PLATFORM: umbrel` and LND's address, macaroon,
-certificate and network.
+certificate and network. deadhop relay sets `DEADHOP_RELAY_PLATFORM: umbrel` and the addresses
+umbrelOS gives the app.
 
 ✓ Every setting name (`DEADHOP_*`, `LNADDR_NODE_*`) is a setting of the release the app ships.
 
