@@ -26,7 +26,7 @@ services:
       PROXY_AUTH_WHITELIST: "/relay"
 
   relay:
-    image: ghcr.io/deadhop/relay:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/deadhop/relay:0.5.0@sha256:90180ded720c4c33db74a93253a8efb4a3cea644c36b25107b41381d21efd9d3
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 10s
