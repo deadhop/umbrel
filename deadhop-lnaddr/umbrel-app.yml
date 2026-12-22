@@ -22,7 +22,7 @@ environment:
     note: "Relays through Tor: true sends every relay connection through the platform's Tor and locks the proxy, so relays never see this device's address. On StartOS it needs the Tor service."
 category: bitcoin
 name: deadhop lnaddr
-version: "0.2.1"
+version: "0.2.2"
 tagline: A Lightning address for your node, with no open port
 icon: https://deadhop.run/favicon.svg
 description: >-
@@ -46,7 +46,7 @@ description: >-
   and what is still missing. Enter the gateway's key and your addresses in the app's settings
   (right-click the icon, then Settings, Advanced, Environment variables).
 releaseNotes: >-
-  deadhop lnaddr 0.2.1 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.1).
+  deadhop lnaddr 0.2.2 (https://github.com/deadhop/lnaddr/releases/tag/v0.2.2).
 developer: deadhop
 website: https://deadhop.run
 dependencies:
