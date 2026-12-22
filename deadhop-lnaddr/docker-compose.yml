@@ -27,7 +27,7 @@ services:
       APP_PORT: 8080
 
   node:
-    image: ghcr.io/deadhop/lnaddr-node:0.2.1@sha256:08cb7fdf92f5edf9989708309bf981866f833583c952ac931c280eb4a82583fb
+    image: ghcr.io/deadhop/lnaddr-node:0.2.2@sha256:71cf80f6186c9cdb72521730d8f65f4ae0ee910d17cea2ded6ae48c9ebacb53a
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 30s
@@ -64,7 +64,7 @@ services:
     pids_limit: 64
 
   page:
-    image: ghcr.io/deadhop/lnaddr-node:0.2.1@sha256:08cb7fdf92f5edf9989708309bf981866f833583c952ac931c280eb4a82583fb
+    image: ghcr.io/deadhop/lnaddr-node:0.2.2@sha256:71cf80f6186c9cdb72521730d8f65f4ae0ee910d17cea2ded6ae48c9ebacb53a
     command: ["page"]
     user: "1000:1000"
     restart: on-failure
