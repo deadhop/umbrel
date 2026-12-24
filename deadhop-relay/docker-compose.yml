@@ -38,11 +38,16 @@ services:
       DEADHOP_RELAY_PLATFORM_URLS: "wss://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}/relay,ws://${APP_HIDDEN_SERVICE}/relay"
       DEADHOP_RELAY_LISTEN: "0.0.0.0:7447"
       DEADHOP_RELAY_STATS_LISTEN: "0.0.0.0:7448"
+      # Fits mem_limit 256m: 1,000 stored events at the 128 KiB message cap is
+      # about 125 MiB (the relay's defaults, 20,000 and 512, are sized for
+      # 512 MiB).
+      DEADHOP_RELAY_STORE_MAX_EVENTS: "1000"
+      DEADHOP_RELAY_MAX_CONNECTIONS: "256"
       # umbrelOS does not tell apps who is connecting: every client comes from
       # its gateway's address. So the limits per address are the relay's own
-      # limits (512 connections), or everyone would share one client's share.
+      # limits (256 connections), or everyone would share one client's share.
       # Connections reserved for your service's keys still keep a place for it.
-      DEADHOP_RELAY_CONNECTIONS_PER_IP: "512"
+      DEADHOP_RELAY_CONNECTIONS_PER_IP: "256"
       DEADHOP_RELAY_CONNECTIONS_PER_V4_PREFIX: "0"
       DEADHOP_RELAY_HANDSHAKES_PER_IP: "0"
       DEADHOP_RELAY_PUBLIC_EVENTS_PER_MIN: "6000"
